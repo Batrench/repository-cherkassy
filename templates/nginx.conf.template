@@ -1,0 +1,31 @@
+worker_processes auto;
+pid /run/nginx-$INSTANCE_NAME.pid;
+
+
+error_log $LOG_DIR/error.log warn;
+
+events {
+    worker_connections 1024;
+}
+
+http {
+    include /etc/nginx/mime.types;
+    default_type application/octet-stream;
+
+    
+    access_log $LOG_DIR/access.log;
+
+    server {
+        listen $PORT;
+        server_name _;
+
+        root $WEB_ROOT;
+        index index.html;
+
+        location / {
+            try_files $uri $uri/ =404;
+        }
+
+        add_header X-Served-By "$INSTANCE_NAME" always;
+    }
+}
