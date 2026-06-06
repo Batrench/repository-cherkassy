@@ -1,0 +1,49 @@
+#Оновлення репозиторіїв, завантаження та розпаковування debootstrap and systemd container
+sudo apt update && sudo apt install -y debootstrap systemd-container
+Hit:1 http://ua.archive.ubuntu.com/ubuntu focal InRelease
+Hit:2 http://ua.archive.ubuntu.com/ubuntu focal-updates InRelease             
+Hit:3 http://ua.archive.ubuntu.com/ubuntu focal-backports InRelease           
+Hit:4 http://security.ubuntu.com/ubuntu focal-security InRelease              
+Hit:5 https://nginx.org/packages/mainline/ubuntu focal InRelease              
+Reading package lists... Done
+#Створення контейнера ubuntu за допомогою debootstrap
+sudo debootstrap --arch=amd64 noble /var/lib/machines/noble1
+I: Retrieving InRelease 
+I: Checking Release signature
+I: Valid Release signature (key id F6ECB3762474EDA9D21B7022871920D1991BC93C)
+I: Retrieving Packages 
+I: Validating Packages 
+I: Resolving dependencies of required packages...
+I: Resolving dependencies of base packages...
+I: Checking component main on http://archive.ubuntu.com/ubuntu...
+I: Retrieving adduser 3.137ubuntu1
+#Створення сервісу який буде перевіряти вміст диску
+sudo nano /etc/systemd/system/disk-check.service
+#Створення файлу таймера з значеннями які будуть перевіряти кожні 5 хвилин,
+# та випадкова затримка 30 секунд
+user@user-VirtualBox:~$ sudo nano /etc/systemd/system/disk-check.timer
+#Перезавантаження конфігурації systemd та запуск таймера
+user@user-VirtualBox:~$ sudo systemctl daemon-reload
+#Увімкнення таймеру при кожномому запуску за замовчуванням
+user@user-VirtualBox:~$ sudo systemctl enable --now disk-check.timer
+Created symlink /etc/systemd/system/timers.target.wants/disk-check.timer → /etc/systemd/system/disk-check.timer.
+user@user-VirtualBox:~$ sudo systemctl status disk-check.timer
+● disk-check.timer - Run disk check every 5 minutes
+     Loaded: loaded (/etc/systemd/system/disk-check.timer; enabled; vendor pre>
+     Active: active (waiting) since Sat 2026-06-06 13:43:53 EEST; 9s ago
+    Trigger: Sat 2026-06-06 13:45:07 EEST; 1min 4s left
+   Triggers: ● disk-check.service
+
+чер 06 13:43:53 user-VirtualBox systemd[1]: Started Run disk check every 5 min>
+#Запуск таймеру зараз
+user@user-VirtualBox:~$ sudo systemctl start disk-check.service
+#Перевірка виводу таймера
+user@user-VirtualBox:~$ sudo journalctl -t disk-check-script
+-- Logs begin at Thu 2026-05-14 15:39:06 EEST, end at Sat 2026-06-06 13:44:36 >
+чер 06 13:44:29 user-VirtualBox disk-check-script[11739]: Filesystem      Size>
+чер 06 13:44:29 user-VirtualBox disk-check-script[11739]: /dev/sda1        14G>
+
+user@user-VirtualBox:~$ pwd
+/home/user
+user@user-VirtualBox:~$ touch lesson.txt
+user@user-VirtualBox:~$ nano lesson.txt
